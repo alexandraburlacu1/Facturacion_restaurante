@@ -11,7 +11,6 @@ import { pintarFicha, pintarTabla, mostrarEstado } from "./ui.js";
 console.log("app.js cargado correctamente");
 mostrarEstado("app.js cargado correctamente");
 
-
 const configuracion = Object.freeze({
     iva: 0.10,
     moneda: {
@@ -56,7 +55,7 @@ cuenta.formaPago = "Tarjeta";
 cuenta.notaInterna = "Revisar el stock";
 delete cuenta.notaInterna;
 
-const importe = cuenta.comensales * cuenta.precioUnitario;
+cuenta.importe = cuenta.comensales * cuenta.precioUnitario;
 
 pintarFicha("#ficha-principal", `Cuenta ${cuenta.numeroCuenta}`, {
     Fecha: cuenta.fecha,
@@ -67,7 +66,7 @@ pintarFicha("#ficha-principal", `Cuenta ${cuenta.numeroCuenta}`, {
     Concepto: cuenta.concepto,
     Comensales: cuenta.comensales,
     "Precio unitario": `${cuenta.precioUnitario} ${configuracion.moneda.codigo}`,
-    Importe: `${importe} ${configuracion.moneda.codigo}`,
+    Importe: `${cuenta.importe} ${configuracion.moneda.codigo}`,
     Pagada: cuenta.pagada ? "Sí" : "No",
     "Tipo de pago": cuenta.formaPago
 });
@@ -83,7 +82,7 @@ duplicado.numeroCuenta = "A-2026-0023";
 duplicado.mesa.numero = "2";
 duplicado.mesa.zona[0] = "Salón";
 duplicado.cliente.email = "ana.garcia@example.com";
-
+duplicado.importe = duplicado.comensales * duplicado.precioUnitario;
 console.log(cuenta.cliente.email);
 console.log(duplicado.cliente.email);
 
@@ -95,3 +94,69 @@ pintarFicha("#oferta", `Cuenta ${duplicado.numeroCuenta}`, {
     Mesa: duplicado.mesa.numero,
     Zona: duplicado.mesa.zona[0],
 });
+
+
+/* creamos los métodos con this */
+const operaciones = {
+    calcularPorComersal() {
+        return this.importe / this.comensales;
+    },
+    calcularIva() {
+        return this.calcularPorComersal() * configuracion.iva;
+    },
+    calcularTotal() {
+        return this.calcularPorComersal() + this.calcularIva();
+    }
+};
+
+// asignamos las mismas funciones a las dos cuentas
+cuenta.calcularPorComersal = operaciones.calcularPorComersal;
+cuenta.calcularIva = operaciones.calcularIva;
+cuenta.calcularTotal = operaciones.calcularTotal;
+
+duplicado.calcularPorComersal = operaciones.calcularPorComersal;
+duplicado.calcularIva = operaciones.calcularIva;
+duplicado.calcularTotal = operaciones.calcularTotal;
+
+console.log(cuenta.calcularTotal());
+console.log(duplicado.calcularTotal());
+console.log(cuenta.importe);
+
+function pintarCuenta() {
+    pintarFicha("#ficha-principal", `Cuenta ${cuenta.numeroCuenta}`, {
+        Fecha: cuenta.fecha,
+        Cliente: cuenta.cliente.nombre,
+        Email: cuenta.cliente.email,
+        Mesa: cuenta.mesa.numero,
+        Zona: cuenta.zona,
+        Concepto: cuenta.concepto,
+        Comensales: cuenta.comensales,
+        "Precio unitario": `${cuenta.precioUnitario} ${configuracion.moneda.codigo}`,
+        Importe: `${cuenta.importe} ${configuracion.moneda.codigo}`,
+        Pagada: cuenta.pagada ? "Sí" : "No",
+        "Tipo de pago": cuenta.formaPago
+    });
+
+}
+pintarFicha("#oferta", `Cuenta ${duplicado.numeroCuenta}`, {
+    Nombre: duplicado.cliente.nombre,
+    Email: duplicado.cliente.email,
+    Concepto: duplicado.concepto,
+    Mesa: duplicado.mesa.numero,
+    Zona: duplicado.mesa.zona[0],
+    Comensales: duplicado.comensales,
+    "Precio unitario": `${duplicado.precioUnitario} ${configuracion.moneda.codigo}`,
+    Importe: `${duplicado.importe} ${configuracion.moneda.codigo}`,
+    Total: `${duplicado.calcularTotal()} ${configuracion.moneda.codigo}`,
+});
+
+pintarCuenta();
+
+// botón para recalcular la cuenta que aumenta 1
+const botonRecalcular = document.querySelector("#recalcular");
+botonRecalcular.addEventListener("click", () => {
+    cuenta.comensales += 1;
+    pintarCuenta();
+    mostrarEstado(`Total recalculado: ${cuenta.calcularTotal()} ${configuracion.moneda.codigo}`);
+});
+
