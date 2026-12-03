@@ -71,3 +71,27 @@ pintarFicha("#ficha-principal", `Cuenta ${cuenta.numeroCuenta}`, {
     Pagada: cuenta.pagada ? "Sí" : "No",
     "Tipo de pago": cuenta.formaPago
 });
+
+/* La copia superficial se queda corta porque tiene un límite, solo copia el primer nivel*/
+
+const copiaSuperficial = { ...cuenta, numeroCuenta: "A-2026-0023" };
+console.log(copiaSuperficial === cuenta);
+console.log(copiaSuperficial.mesa === cuenta.mesa);
+
+const duplicado = structuredClone(cuenta);
+duplicado.numeroCuenta = "A-2026-0023";
+duplicado.mesa.numero = "2";
+duplicado.mesa.zona[0] = "Salón";
+duplicado.cliente.email = "ana.garcia@example.com";
+
+console.log(cuenta.cliente.email);
+console.log(duplicado.cliente.email);
+
+
+pintarFicha("#oferta", `Cuenta ${duplicado.numeroCuenta}`, {
+    Nombre: duplicado.cliente.nombre,
+    Email: duplicado.cliente.email,
+    Concepto: duplicado.concepto,
+    Mesa: duplicado.mesa.numero,
+    Zona: duplicado.mesa.zona[0],
+});
