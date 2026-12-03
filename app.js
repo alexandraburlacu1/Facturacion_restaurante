@@ -160,3 +160,18 @@ botonRecalcular.addEventListener("click", () => {
     mostrarEstado(`Total recalculado: ${cuenta.calcularTotal()} ${configuracion.moneda.codigo}`);
 });
 
+// si la propiedad no existe, devuelve undefined
+console.log(cuenta.cliente.reserva?.hora); // undefined
+// si la propiedad no existe, devuelve el valor por defecto que le asignamos "Sin reserva" y es lo que nos va a imprimir
+console.log(cuenta.cliente.reserva?.hora ?? "Sin reserva"); // "Sin reserva"
+
+// creamos las propiedades de reserva en el objeto duplicado y le asignamos valores
+duplicado.cliente.reserva = {
+    hora: "20:00",
+    fecha: "2026-12-02"
+};
+console.log(duplicado.cliente.reserva?.hora ?? "Sin reserva"); // "20:00"
+
+cuenta.enviarPorEmail?.(); // no existe por lo tanto no se llama y tampoco hace nada
+
+pintarCuenta();
